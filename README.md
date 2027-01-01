@@ -114,12 +114,13 @@ $ arbitr_api.py ras doc 986aa018-… --out act.txt
 | `my new --section claim --type "<название\|тег\|Id>"` | создать черновик (без отправки) |
 | `my fill <id> [--case …] [--court …] [--defendant ИНН]… [--plaintiff ИНН]…` | заполнить и сохранить черновик |
 | `my attach <id> <файл>` | загрузить основной документ (PDF/DOC) |
+| `my add-doc <id> "<тип>" <файл>` | добавить документ-приложение (напр. «Доверенность») + файл |
 | `my open <id>` | открыть черновик на шаге «Документы» (кнопку «Отправить» жмёт пользователь) |
 | `my delete <id> [--force]` | удалить черновик (не-черновик — только с `--force`) |
 | `ras search "<текст>" [--side --case --court --judge --date-from --date-to --page --count]` | поиск судебных актов |
 | `ras doc <id> [--out file]` | текст судебного акта |
 | `guard list` | подписки «Электронного стража» |
-| `kad search --side … [--case --court --judge --case-type A\|G\|B]` | поиск дел в картотеке |
+| `kad search [--side …] [--case "номер"] [--court …] [--judge …]` | поиск дел в картотеке (по номеру дела — `CaseNumbers` без `CaseType`) |
 | `rad search [--case --court --date-from --date-to --day]` | календарь заседаний |
 | `recess --court MSK` | перерывы заседаний по суду |
 
