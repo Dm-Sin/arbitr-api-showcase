@@ -159,8 +159,37 @@ fetch('/MyArbitr/GetUserRecourses', {
 | Файл | Что делает |
 |---|---|
 | `arbitr_api.py` | CLI: `doctor`, `my …`, `ras …`, `guard …`, `kad …`, `rad …`, `recess` |
+| `arbitr_mcp.py` | MCP-сервер (stdio, JSON-RPC 2.0) — 24 инструмента `arbitr_*` поверх того же CLI |
+| `arbitr_watch.py` | сторож: эталон версий JS-бандлов и эндпоинтов, сравнение, cron-уведомления |
 | `cdp.py` / `cdp_daemon.py` | постоянный CDP-мост к Chrome пользователя |
 | `collect.py` | массовый сбор актов из КАД (по скиллу `kad-arbitr`) |
+
+### 5.1 Сторож интерфейсов (`arbitr_watch.py`)
+
+- Забирает HTML `/` и `/Claim` каждого портала через ту же вкладку (fetch с credentials),
+  извлекает `<script src>` и скачивает бандлы; считает sha256 каждого и собирает множество
+  эндпоинтов `MyArbitr/*`, `Kad/*`, `Ras/*`, `Rad/*`, `Guard/*`, `Recess/*`, `Warrant/*`, …
+- Эталон — `arbitr_watch_state.json` (рядом со скриптом): `pages` (имя → список бандлов),
+  `bundles` (имя → sha256), `endpoints` (отсортированный список).
+- Сравнение сообщает: смена имён бандлов (новая версия `common.<ts>.js`), изменение содержимого
+  одноимённого бандла, новые/исчезнувшие эндпоинты, ошибки сбора (403 и т. п.).
+- `--update` — перезаписать эталон; `--quiet` (включается сам в cron, когда stdout не TTY) —
+  молчать, если изменений нет; выход 1 при изменениях (сигнал для cron-алерта).
+- В Hermes стоит cron: пн 11:30, `no_agent`, deliver origin → приходит сообщение только при
+  изменениях.
+
+### 5.2 MCP-сервер (`arbitr_mcp.py`)
+
+- stdio-транспорт, построчный JSON-RPC 2.0: `initialize` (protocolVersion 2024-11-05),
+  `tools/list`, `tools/call`, `ping`; нотификации без ответа.
+- Описания инструментов и ответы — **UTF-8** (`sys.stdout.reconfigure(encoding="utf-8")`):
+  без этого на Windows MCP-клиент получает кракозябры.
+- Инструменты: `arbitr_doctor`, `arbitr_my_whoami/claims/claim/courts/types/new/fill/attach/
+  add_doc/appendix/preflight/open/delete/warrants`, `arbitr_ras_search/doc`,
+  `arbitr_kad_search/card/docs/doc`, `arbitr_guard_list`, `arbitr_rad_search`, `arbitr_recess`.
+- Подключается в `config.yaml` (`mcp_servers.arbitr`: command — python, args — `arbitr_mcp.py`),
+  в каталоге инструментов Hermes виден как `mcp__arbitr__<имя>`.
+- Захват stdout: CLI-функции печатают, поэтому вызов обёрнут в `redirect_stdout(io.StringIO())`.
 
 ## 6. Обработка ошибок
 

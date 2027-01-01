@@ -114,15 +114,35 @@ $ arbitr_api.py ras doc 986aa018-… --out act.txt
 | `my new --section claim --type "<название\|тег\|Id>"` | создать черновик (без отправки) |
 | `my fill <id> [--case …] [--court …] [--defendant ИНН]… [--plaintiff ИНН]…` | заполнить и сохранить черновик |
 | `my attach <id> <файл>` | загрузить основной документ (PDF/DOC) |
-| `my add-doc <id> "<тип>" <файл>` | добавить документ-приложение (напр. «Доверенность») + файл |
+| `my add-doc <id> "<тип>" <файл>` | добавить отдельный документ-вложение (напр. «Доверенность») + файл |
+| `my appendix <id> <файл> [--to <документ>]` | прикрепить файл-приложение (кнопка «Добавить приложение», `data-type=2`) к документу |
+| `my rm-doc <id> <doc> [--force]` | удалить вложение (документ) черновика по Id/имени |
+| `my preflight <id>` | контрольный список перед «Отправить»: обязательные документы, дубли, доверенность, файлы (только чтение) |
+| `my warrants` | доверенности пользователя в системе (`Warrant/GetUserWarrants`) |
 | `my open <id>` | открыть черновик на шаге «Документы» (кнопку «Отправить» жмёт пользователь) |
 | `my delete <id> [--force]` | удалить черновик (не-черновик — только с `--force`) |
 | `ras search "<текст>" [--side --case --court --judge --date-from --date-to --page --count]` | поиск судебных актов |
 | `ras doc <id> [--out file]` | текст судебного акта |
+| `ras bulk "<текст>" [--side …] --max N --out dir` | скачать тексты первых N актов в папку (паузы 1,5 с) |
 | `guard list` | подписки «Электронного стража» |
 | `kad search [--side …] [--case "номер"] [--court …] [--judge …]` | поиск дел в картотеке (по номеру дела — `CaseNumbers` без `CaseType`) |
-| `rad search [--case --court --date-from --date-to --day]` | календарь заседаний |
+| `kad card <номер\|caseId>` | карточка дела (текст) |
+| `kad docs <номер\|caseId>` | электронное дело: список документов (`CaseDocumentsPage`) |
+| `kad doc <caseId> <docId> [--out]` | скачать документ (PDF) — JS-челлендж `token+salto→MD5→POST` |
+| `rad search [--case --court --side --judge --date-from --date-to --day]` | календарь заседаний |
 | `recess --court MSK` | перерывы заседаний по суду |
+
+## Сторож интерфейсов и MCP
+
+- **`arbitr_watch.py`** — эталон версий JS-бандлов и состава эндпоинтов всех шести порталов:
+  собирает `common.202612251845.js` → `common.<новая версия>.js`, sha256 каждого бандла и
+  множество путей `MyArbitr/*`, `Kad/*`, `Ras/*`, … и сравнивает с сохранённым состоянием.
+  `--update` — перезаписать эталон; `--quiet` (и авто-режим в cron) — молчать, когда изменений
+  нет. Ставится в cron (еженедельно) и присылает уведомление только при изменениях.
+- **`arbitr_mcp.py`** — MCP-сервер (stdio, JSON-RPC 2.0) поверх того же API: 24 инструмента
+  `arbitr_doctor`, `arbitr_my_claims/claim/new/fill/attach/add_doc/appendix/preflight/open/delete/warrants`,
+  `arbitr_ras_search/doc`, `arbitr_kad_search/card/docs/doc`, `arbitr_guard_list`,
+  `arbitr_rad_search`, `arbitr_recess` — подключается как MCP-сервер `arbitr`.
 
 ## Что важно знать
 

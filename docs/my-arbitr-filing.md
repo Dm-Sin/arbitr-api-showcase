@@ -79,7 +79,7 @@ Attachments: [], FormVersion: 1, AwarenessElForm: false, CustomFields: null, Doc
 | **Истец** | `addPlaintiff()` (по умолчанию — пользователь) или так же по ИНН | |
 | **Сохранение** | `saveClaim(cb)` | после сохранения модель перечитывает `Result` (стороны, суд, документы) |
 
-## Документы и файлы (`my attach`)
+## Документы и файлы (`my attach`, `my appendix`, `my add-doc`)
 
 - Шаг «Документы»: `m.set('stepIndex', tabs.indexOf('attachments')); MyArbitr.router.tab(m.getTabViews())`.
 - На шаге — формы `<form data-type="0|1|2" data-sort="N">` с `input.js-file`:
@@ -88,10 +88,28 @@ Attachments: [], FormVersion: 1, AwarenessElForm: false, CustomFields: null, Doc
 - Загрузка: `DOM.setFileInputFiles` на нужный input → страница сама шлёт multipart
   `POST MyArbitr/SaveFileContent` (`attFileName`, `fileType`, `sortIndex` + файл) → `SaveAttachment`
   → вложение с `Files[]` появляется в модели (и на сервере — в `GetClaim`).
-- Добавить отдельный документ другого типа: `m.saveAttachment({Id: <id типа из PossibleAttachmentTypes>})`
-  → `POST MyArbitr/SaveAttachment {RecourseId, Type:{Id}}` → новое вложение; затем его форма загрузки.
+- **Приложение к документу** (кнопка «Добавить приложение» — сразу после блока «Текстовая копия
+  документа»): это НЕ новое вложение, а файл к активному документу — форма `data-type="2"` с
+  `input.js-file--pdf.js-file--appendix`, скрытое `attId` = активное вложение. Достаточно
+  `DOM.setFileInputFiles` на `input.js-file--appendix`: файл попадает в `Attachments[].Files`
+  того же вложения. Так прикладывают все приложения (доверенность, копии жалобы/ходатайств…),
+  по одному файлу на приложение.
+- **Отдельный документ** (кнопка «Добавить документ»): `m.saveAttachment({Id: <тип из PossibleAttachmentTypes>})`
+  → `POST MyArbitr/SaveAttachment {RecourseId, Type:{Id}}` → новое вложение. **Между
+  `saveAttachment` и загрузкой файла обязателен `saveClaim()`** — иначе `SaveFileContent` создаст
+  второе вложение того же типа, а первое останется пустым (проверено). Затем форма загрузки
+  нового вложения (скрытое `attId` = `attachmentIndex`).
+- Удаление вложения: `m.deleteAttachment({Id}, cb)` (`MyArbitr/DeleteAttachment`); после — `saveClaim()`.
 - Форматы (по официальному порядку): PDF/RTF/DOC/DOCX/XLS/XLSX/ODT — текстовые;
   PDF/JPEG/PNG/TIFF — графические; ≤30 МБ на файл; имя файла должно идентифицировать документ.
+
+## Preflight (контроль перед «Отправить»)
+
+`my preflight <id>` — только чтение: состояние (`Draft`), вид обращения, суд, дело + производство
+(`InstanceNumber`), заявитель, обязательные документы (`RequiredAttachmentTypes`) и наличие в них
+файлов, дубли вложений по типу, общее число файлов, есть ли среди файлов доверенность
+(+ сколько доверенностей у пользователя в `Warrant/GetUserWarrants`), пометка о подписи КЭП.
+Итог — «ГОТОВ К ОТПРАВКЕ» / «НЕ ГОТОВ: N проблем».
 
 ## Статусы и сроки
 
