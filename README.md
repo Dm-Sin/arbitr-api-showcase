@@ -59,7 +59,8 @@
 4. **Границы.** Клиент не обходит капчу/антибот: `403` и `Pravocaptcha` — это стоп и сообщение
    пользователю. Финальную отправку документов в суд делает только пользователь.
 
-Подробно: [`docs/architecture.md`](docs/architecture.md),
+Подробно: [`docs/guide.md`](docs/guide.md) (пошаговая инструкция «как пользоваться»),
+[`docs/architecture.md`](docs/architecture.md),
 [`docs/my-arbitr-filing.md`](docs/my-arbitr-filing.md),
 [`docs/portal-map.md`](docs/portal-map.md).
 
