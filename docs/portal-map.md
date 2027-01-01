@@ -91,7 +91,7 @@
 
 | Путь | Назначение |
 |---|---|
-| `Kad/SearchInstances` | поиск дел (JSON) → HTML-таблица строк |
+| `Kad/SearchInstances` | поиск дел → HTML-таблица строк; **`Count < 25` → 200 и 0 дел** (нужно ≥ 25); `CaseType` не слать |
 | `Kad/CaseDocumentsPage?caseId=&page=&perPage=` | документы электронного дела (JSON) |
 | `Kad/Card/<uuid>`, `Kad/FullCard/<uuid>`, `PrintCard/<uuid>` | карточка дела (HTML) |
 | `Kad/SideDocuments`, `Kad/InstanceDocuments`, `Kad/InstanceDocumentsPage`, `Kad/CaseSidesPage` | документы стороны/инстанции |
