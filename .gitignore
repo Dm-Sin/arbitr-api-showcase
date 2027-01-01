@@ -1,0 +1,18 @@
+# документы, сканы, ПД, секреты — не коммитить
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.zip
+*.7z
+*.pem
+*.key
+.env
+.env.*
+
+# служебное
+__pycache__/
+*.pyc
+*.tmp
+Thumbs.db
+desktop.ini

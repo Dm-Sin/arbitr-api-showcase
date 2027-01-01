@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <title>SDV — Arbitr API</title>
+  <defs>
+    <radialGradient id="g" cx="38%" cy="32%" r="80%">
+      <stop offset="0" stop-color="#D0452B"/>
+      <stop offset="0.62" stop-color="#BE3320"/>
+      <stop offset="1" stop-color="#8E2416"/>
+    </radialGradient>
+  </defs>
+  <circle cx="120" cy="120" r="116" fill="url(#g)"/>
+  <circle cx="120" cy="120" r="110" fill="none" stroke="#F8ECD2" stroke-width="4"/>
+  <circle cx="120" cy="120" r="102" fill="none" stroke="#F8ECD2" stroke-width="1.5" opacity="0.30"/>
+
+  <!-- лист документа с загнутым уголком -->
+  <path d="M80 58 H150 L176 84 V176 H80 Z" fill="#F8ECD2"/>
+  <path d="M150 58 L176 84 H150 Z" fill="#E3CFAC"/>
+  <!-- строка-заголовок -->
+  <rect x="94" y="94" width="68" height="6" rx="2" fill="#BE3320" opacity="0.85"/>
+  <!-- § -->
+  <text x="116" y="142" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif"
+        font-size="44" font-weight="bold" fill="#BE3320">§</text>
+  <!-- строки текста -->
+  <rect x="94" y="152" width="44" height="4" rx="2" fill="#8E2416" opacity="0.45"/>
+  <rect x="94" y="162" width="36" height="4" rx="2" fill="#8E2416" opacity="0.45"/>
+
+  <!-- печать: круг с галочкой -->
+  <circle cx="158" cy="158" r="23" fill="#BE3320" stroke="#F8ECD2" stroke-width="3"/>
+  <path d="M148 158 l7 8 l14 -16" fill="none" stroke="#F8ECD2" stroke-width="4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="120" y="218" text-anchor="middle" font-family="Impact, Arial Black, sans-serif"
+        font-size="20" letter-spacing="4" fill="#F8ECD2">ARBITR API</text>
+</svg>
