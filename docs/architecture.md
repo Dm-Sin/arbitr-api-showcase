@@ -159,7 +159,8 @@ fetch('/MyArbitr/GetUserRecourses', {
 | Файл | Что делает |
 |---|---|
 | `arbitr_api.py` | CLI: `doctor`, `my …`, `ras …`, `guard …`, `kad …`, `rad …`, `recess` |
-| `arbitr_mcp.py` | MCP-сервер (stdio, JSON-RPC 2.0) — 24 инструмента `arbitr_*` поверх того же CLI |
+| `arbitr_mcp.py` | MCP-сервер (stdio, JSON-RPC 2.0) — 25 инструментов `arbitr_*` поверх того же CLI (v1.1.0) |
+| `arbitr_mcp_smoke.py` | smoke-тест MCP: initialize → tools/list (эталон) → tools/call arbitr_doctor |
 | `arbitr_watch.py` | сторож: эталон версий JS-бандлов и эндпоинтов, сравнение, cron-уведомления |
 | `cdp.py` / `cdp_daemon.py` | постоянный CDP-мост к Chrome пользователя |
 | `collect.py` | массовый сбор актов из КАД (по скиллу `kad-arbitr`) |
@@ -184,12 +185,17 @@ fetch('/MyArbitr/GetUserRecourses', {
   `tools/list`, `tools/call`, `ping`; нотификации без ответа.
 - Описания инструментов и ответы — **UTF-8** (`sys.stdout.reconfigure(encoding="utf-8")`):
   без этого на Windows MCP-клиент получает кракозябры.
-- Инструменты: `arbitr_doctor`, `arbitr_my_whoami/claims/claim/courts/types/new/fill/attach/
-  add_doc/appendix/preflight/open/delete/warrants`, `arbitr_ras_search/doc`,
+- Инструменты (25): `arbitr_doctor`, `arbitr_my_whoami/claims/claim/courts/types/new/fill/attach/
+  add_doc/appendix/rm_doc/preflight/open/delete/warrants`, `arbitr_ras_search/doc`,
   `arbitr_kad_search/card/docs/doc`, `arbitr_guard_list`, `arbitr_rad_search`, `arbitr_recess`.
 - Подключается в `config.yaml` (`mcp_servers.arbitr`: command — python, args — `arbitr_mcp.py`),
   в каталоге инструментов Hermes виден как `mcp__arbitr__<имя>`.
 - Захват stdout: CLI-функции печатают, поэтому вызов обёрнут в `redirect_stdout(io.StringIO())`.
+- **Guard черновика** (`_require_draft` в CLI): `fill/attach/add-doc/appendix/rm-doc` отказывают,
+  если `State ≠ Draft` — правка отправленного запрещена и в CLI, и в MCP.
+- `serverInfo.version` — 1.1.0 (поднимать при изменении состава инструментов).
+- Smoke-тест — `arbitr_mcp_smoke.py`: `initialize` → `tools/list` (эталон `EXPECTED_TOOLS`) →
+  `tools/call arbitr_doctor`; запускать после каждой правки; печатает PASS/FAIL.
 
 ## 6. Обработка ошибок
 

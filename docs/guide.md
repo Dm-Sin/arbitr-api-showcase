@@ -248,6 +248,9 @@ python arbitr_api.py guard list
 | `ОШИБКА: путь не найден` / файл не загрузился | путь с кавычками/без них, не тот диск | абсолютный путь в кавычках |
 | файл, сохранённый `--out /tmp/...`, не найден | в Python на Windows `/tmp/...` — это `C:\tmp\…` | искать в `C:\tmp` или задавать путь `C:/...` |
 | `my delete` отказывает «не черновик» | State ≠ Draft | только `--force`, и то убедившись, что не отправлено |
+| `my fill/attach/add-doc/appendix/rm-doc`: «обращение уже не черновик (State=Accepted) — изменение отменено» | guard: правка отправленного запрещена | это защита, а не сбой: создайте новый черновик (`my new`) или работайте с тем, где `State=Draft` |
+| `my claims --state all` → «Найдено: 0» (было) | сервер не понимает пустой `stateFilter` | исправлено: `all` → `Draft,Ready,Accepted,Rejected` |
+| `HTTP 404` на `MyArbitr/*` | вкладка живёт на `/Claim/…` (со слэшем) — относительный путь `fetch` уходил в `/Claim/MyArbitr/…` | исправлено: `__post/__get` нормализуют путь к `/…`; обновите `arbitr_api.py` |
 | «доверенность среди приложений» отсутствует | в черновике нет файла с «доверенност…» и нет доверенности в системе | приложить `my appendix` или `my warrants` |
 
 ---
@@ -270,15 +273,35 @@ python $HERMES_HOME/scripts/arbitr_watch.py --update   # перезаписат�
 ## 7. MCP-сервер (для агента)
 
 `arbitr_mcp.py` — тот же API в виде MCP (stdio, JSON-RPC 2.0), подключён в Hermes как `arbitr`.
-В каталоге инструментов виден как `mcp__arbitr__<имя>`: `arbitr_doctor`, `arbitr_my_claims`,
-`arbitr_my_claim`, `arbitr_my_new`, `arbitr_my_fill`, `arbitr_my_attach`, `arbitr_my_add_doc`,
-`arbitr_my_appendix`, `arbitr_my_preflight`, `arbitr_my_open`, `arbitr_my_delete`,
+В каталоге инструментов виден как `mcp__arbitr__<имя>`: `arbitr_doctor`, `arbitr_my_whoami`,
+`arbitr_my_claims`, `arbitr_my_claim`, `arbitr_my_courts`, `arbitr_my_types`, `arbitr_my_new`,
+`arbitr_my_fill`, `arbitr_my_attach`, `arbitr_my_add_doc`, `arbitr_my_appendix`,
+`arbitr_my_rm_doc`, `arbitr_my_preflight`, `arbitr_my_open`, `arbitr_my_delete`,
 `arbitr_my_warrants`, `arbitr_ras_search`, `arbitr_ras_doc`, `arbitr_kad_search`,
 `arbitr_kad_card`, `arbitr_kad_docs`, `arbitr_kad_doc`, `arbitr_guard_list`,
-`arbitr_rad_search`, `arbitr_recess` (24 инструмента).
+`arbitr_rad_search`, `arbitr_recess` (25 инструментов).
 
-Особенности: stdout принудительно UTF-8; после правки `arbitr_mcp.py` процесс пересоздаётся
-(`manage_connections` disable → enable); `config.yaml` правится только через `manage_connections`.
+**Guard черновика.** Все изменяющие инструменты (`fill`, `attach`, `add-doc`, `appendix`,
+`rm-doc`) отказываются работать, если обращение уже не черновик: ответ
+«обращение уже не черновик (State=Accepted) — изменение отменено». Это защита от правки
+отправленного; `preflight`, `claim`, `claims` и `open` — только чтение, им можно.
+
+**Особенности:** stdout принудительно UTF-8; после правки `arbitr_mcp.py` процесс пересоздаётся
+(`manage_connections` disable → enable); `config.yaml` правится только через `manage_connections`;
+`serverInfo.version` — 1.1.0 (менять при изменении набора инструментов).
+
+**Smoke-тест** (после каждой правки `arbitr_api.py` / `arbitr_mcp.py`):
+
+```bash
+python $HERMES_HOME/scripts/arbitr_mcp_smoke.py
+# OK   initialize: arbitr-api v1.1.0, protocol 2024-11-05
+# OK   tools/list: 25 инструментов (эталон 25)
+# OK   tools/call arbitr_doctor: isError=False, строк 22
+# ИТОГ: PASS
+```
+
+Проверяет `initialize` → `tools/list` (состав против эталона `EXPECTED_TOOLS`) → вызов
+`arbitr_doctor`; при расхождении инструментов — `FAIL` и список лишних/недостающих.
 
 ---
 

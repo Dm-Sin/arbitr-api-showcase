@@ -140,7 +140,7 @@ $ arbitr_api.py ras doc 986aa018-… --out act.txt
   множество путей `MyArbitr/*`, `Kad/*`, `Ras/*`, … и сравнивает с сохранённым состоянием.
   `--update` — перезаписать эталон; `--quiet` (и авто-режим в cron) — молчать, когда изменений
   нет. Ставится в cron (еженедельно) и присылает уведомление только при изменениях.
-- **`arbitr_mcp.py`** — MCP-сервер (stdio, JSON-RPC 2.0) поверх того же API: 24 инструмента
+- **`arbitr_mcp.py`** — MCP-сервер (stdio, JSON-RPC 2.0) поверх того же API: 25 инструментов
   `arbitr_doctor`, `arbitr_my_claims/claim/new/fill/attach/add_doc/appendix/preflight/open/delete/warrants`,
   `arbitr_ras_search/doc`, `arbitr_kad_search/card/docs/doc`, `arbitr_guard_list`,
   `arbitr_rad_search`, `arbitr_recess` — подключается как MCP-сервер `arbitr`.
